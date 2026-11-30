@@ -1,9 +1,19 @@
 import AppKit
+import MacUtilityKit
 
 /// Composes the menu bar image: the brand glyph with, when updates are available, a small digit
-/// set inside the ring of the arrows. One compact template image instead of glyph + text, so the
-/// status item stays as narrow as any other icon.
+/// set inside the ring of the arrows. One compact image instead of glyph + text, so the status item
+/// stays as narrow as any other icon. Brand green instead of a template image, so it is easy to spot.
 enum MenuBarIcon {
+    /// Mint on a dark menu bar; the theme's deeper green, darkened for contrast, on a light one.
+    private static let green = NSColor(name: nil) { appearance in
+        if appearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua {
+            return NSColor(MUKTheme.brand.accentSecondary)
+        }
+        let accent = NSColor(MUKTheme.brand.accent)
+        return accent.blended(withFraction: 0.5, of: .black) ?? accent
+    }
+
     enum Mode { case idle, updating, problem }
 
     static func image(mode: Mode, count: Int) -> NSImage {
@@ -15,6 +25,7 @@ enum MenuBarIcon {
         }
         let showCount = mode == .idle && count > 0
         let config = NSImage.SymbolConfiguration(pointSize: 15, weight: showCount ? .medium : .regular)
+            .applying(NSImage.SymbolConfiguration(paletteColors: [green]))
         let glyph = NSImage(systemSymbolName: symbol, accessibilityDescription: nil)!.withSymbolConfiguration(config)!
         let size = NSSize(width: ceil(glyph.size.width), height: ceil(glyph.size.height))
 
@@ -24,7 +35,7 @@ enum MenuBarIcon {
             guard showCount else { return true }
             let text = count > 9 ? "9+" : "\(count)"
             let font = NSFont.systemFont(ofSize: count > 9 ? 5.5 : 7, weight: .heavy)
-            let attributes: [NSAttributedString.Key: Any] = [.font: font, .foregroundColor: NSColor.black]
+            let attributes: [NSAttributedString.Key: Any] = [.font: font, .foregroundColor: green]
             let string = NSAttributedString(string: text, attributes: attributes)
             let textSize = string.size()
             // Optical centre of the ring sits a hair above geometric centre for this glyph.
@@ -32,26 +43,31 @@ enum MenuBarIcon {
             string.draw(at: origin)
             return true
         }
-        image.isTemplate = true
+        image.isTemplate = false
+        image.cacheMode = .never // Redraw when the menu bar switches between light and dark.
         image.accessibilityDescription = showCount ? "Upkeep: \(count) updates available" : "Upkeep"
         return image
     }
 
-    /// Writes the icon at 4x on a light background for eyeballing (`--icon out.png`).
+    /// Writes the icon at 4x on a light and a dark menu bar background for eyeballing (`--icon out.png`).
     static func writePreview(to path: String) {
         let modes: [(Mode, Int)] = [(.idle, 0), (.idle, 2), (.idle, 12), (.updating, 0), (.problem, 0)]
         let scale: CGFloat = 4
         let cell = NSSize(width: 28, height: 22)
-        let canvas = NSImage(size: NSSize(width: cell.width * CGFloat(modes.count) * scale, height: cell.height * scale))
+        let canvas = NSImage(size: NSSize(width: cell.width * CGFloat(modes.count) * scale, height: cell.height * 2 * scale))
         canvas.lockFocus()
-        NSColor(white: 0.93, alpha: 1).setFill()
-        NSRect(origin: .zero, size: canvas.size).fill()
-        for (index, (mode, count)) in modes.enumerated() {
-            let icon = image(mode: mode, count: count)
-            icon.isTemplate = false
-            let origin = NSPoint(x: (CGFloat(index) * cell.width + (cell.width - icon.size.width) / 2) * scale,
-                                 y: (cell.height - icon.size.height) / 2 * scale)
-            icon.draw(in: NSRect(origin: origin, size: NSSize(width: icon.size.width * scale, height: icon.size.height * scale)))
+        for (row, white) in [CGFloat(0.93), 0.15].enumerated() {
+            NSColor(white: white, alpha: 1).setFill()
+            NSRect(x: 0, y: CGFloat(row) * cell.height * scale, width: canvas.size.width, height: cell.height * scale).fill()
+            for (index, (mode, count)) in modes.enumerated() {
+                let icon = image(mode: mode, count: count)
+                let appearance = NSAppearance(named: white > 0.5 ? .aqua : .darkAqua)!
+                let origin = NSPoint(x: (CGFloat(index) * cell.width + (cell.width - icon.size.width) / 2) * scale,
+                                     y: (CGFloat(row) * cell.height + (cell.height - icon.size.height) / 2) * scale)
+                appearance.performAsCurrentDrawingAppearance {
+                    icon.draw(in: NSRect(origin: origin, size: NSSize(width: icon.size.width * scale, height: icon.size.height * scale)))
+                }
+            }
         }
         canvas.unlockFocus()
         if let tiff = canvas.tiffRepresentation, let rep = NSBitmapImageRep(data: tiff) {

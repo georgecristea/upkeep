@@ -15,6 +15,10 @@
 > the arrows (one template image, `MenuBarIcon`) instead of text beside the glyph, so the status
 > item is as narrow as any other icon. "9+" past nine; the outlined-circle variant while updating;
 > a warning triangle when the CLI is missing. `--icon out.png` renders all states at 4x.
+>
+> 2026-11-30 (0.1.4): **green menu bar icon.** Brand green instead of a template image: mint on a
+> dark bar, a deep green on a light one (mint was unreadable there). It follows the bar's
+> appearance, not the system theme. `--icon` previews both.
 
 A thin macOS menu bar app built on MacUtilityKit (like VoxKey and ClipVault)
 that wraps the `upkeep` CLI. The CLI stays the engine and the only source of truth; the app is a
@@ -43,7 +47,7 @@ root, next to the CLI files.
 
 ## What the app does (judgment calls)
 
-**Menu bar item.** Brand symbol, template-tinted. When updates are available, a small count badge
+**Menu bar item.** Brand symbol in brand green. When updates are available, a small count badge
 sits next to it ("3"). While an update runs the symbol swaps to a spinning-style glyph. On error,
 an exclamation variant. Click → popover.
 
