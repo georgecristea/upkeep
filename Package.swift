@@ -11,13 +11,14 @@ let package = Package(
         .executable(name: "Upkeep", targets: ["Upkeep"])
     ],
     dependencies: [
-        .package(url: "https://github.com/georgecristea/MacUtilityKit.git", from: "0.1.0")
+        .package(url: "https://github.com/georgecristea/MacUtilityKit.git", branch: "main")
     ],
     targets: [
         .executableTarget(
             name: "Upkeep",
             dependencies: [
-                "MacUtilityKit"
+                "MacUtilityKit",
+                .product(name: "MUKUpdater", package: "MacUtilityKit")
             ]
         )
     ],

@@ -1,6 +1,7 @@
 import AppKit
 import Combine
 import MacUtilityKit
+import MUKUpdater
 import SwiftUI
 
 enum PopoverScreen {
@@ -37,6 +38,8 @@ final class AppState: ObservableObject {
     let settings: AppSettings
     let launchAtLoginManager: MUKLaunchAtLoginManager
     let notifier = Notifier()
+    /// Upkeep's own self-updates.
+    var updater: MUKUpdater?
 
     /// Wired by AppDelegate to the status-bar popover.
     var requestShowPopover: (() -> Void)?

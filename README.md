@@ -110,7 +110,8 @@ or build it from the clone:
 ./scripts/install.sh   # build, package, install to /Applications, relaunch
 ```
 
-The app needs the CLI installed at `~/.local/bin/upkeep` (see above). It checks on launch and every
+The app updates itself: it checks daily and installs new versions in the background when it is not
+busy (Settings → Install updates automatically). The app needs the CLI installed at `~/.local/bin/upkeep` (see above). It checks on launch and every
 6 hours by default; checks are read-only and nothing is installed until you click. Running apps
 show a **Quit & update** button; **Update all** never quits anything. Click several rows in a row:
 while one updates, the others queue (with a cancel control) and run next. Notifications carry an
