@@ -1,5 +1,6 @@
 import AppKit
 import MacUtilityKit
+import MUKUpdater
 import SwiftUI
 
 @MainActor
@@ -23,6 +24,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         self.statusBarController = statusBarController
 
         state.start()
+        // Installs a downloaded update only while Upkeep isn't checking or updating apps.
+        state.updater = MUKUpdater(isIdle: { [weak state] in
+            guard let state else { return true }
+            return state.phase == .idle && state.inFlight.isEmpty && state.queued.isEmpty
+        })
 
         // `Upkeep --icon out.png` writes a 4x preview of every menu bar icon state and quits.
         if let path = Self.argument(after: "--icon") {

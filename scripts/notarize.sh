@@ -36,10 +36,8 @@ echo "Signing identity: $DEV_ID"
 # 1. Build + assemble the .app (Dev-ID base signature via CODE_SIGN_IDENTITY).
 CODE_SIGN_IDENTITY="$DEV_ID" "$ROOT_DIR/scripts/package-app.sh"
 
-# 2. Re-sign with hardened runtime + entitlements + secure timestamp.
-#    (Upkeep embeds no third-party frameworks, so there's nothing to sign inside-out.)
-codesign --force --options runtime --timestamp \
-    --entitlements "$ENTITLEMENTS" --sign "$DEV_ID" "$APP"
+# 2. Re-sign inside-out with hardened runtime + entitlements + secure timestamp.
+"$ROOT_DIR/scripts/sign-app.sh" "$APP" "$DEV_ID" "$ENTITLEMENTS" --release
 codesign --verify --deep --strict --verbose=2 "$APP"
 
 # 3. Notarize: submit a zip, wait for the verdict, staple the ticket onto the .app.

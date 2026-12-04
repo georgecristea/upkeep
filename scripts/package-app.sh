@@ -52,6 +52,18 @@ if [[ -f "$ICON_SRC" ]]; then
     cp "$ICON_SRC" "$RESOURCES_DIR/Upkeep.icns"
 fi
 
+# Sparkle (self-updates) lives in Contents/Frameworks. Its XPC services are only needed by sandboxed
+# apps, and Sparkle's documentation allows removing them otherwise.
+if [[ -d "$BIN_DIR/Sparkle.framework" ]]; then
+    mkdir -p "$CONTENTS_DIR/Frameworks"
+    ditto "$BIN_DIR/Sparkle.framework" "$CONTENTS_DIR/Frameworks/Sparkle.framework"
+    rm -rf "$CONTENTS_DIR/Frameworks/Sparkle.framework/Versions/B/XPCServices" \
+        "$CONTENTS_DIR/Frameworks/Sparkle.framework/XPCServices"
+    if ! otool -l "$MACOS_DIR/$APP_NAME" | grep -q "@executable_path/../Frameworks"; then
+        install_name_tool -add_rpath "@executable_path/../Frameworks" "$MACOS_DIR/$APP_NAME"
+    fi
+fi
+
 # Base signature. Honors CODE_SIGN_IDENTITY (set by notarize.sh for a Developer ID build);
 # otherwise uses an Apple Development cert if present, falling back to ad-hoc (local use only).
 if command -v codesign >/dev/null 2>&1; then
@@ -73,7 +85,7 @@ if command -v codesign >/dev/null 2>&1; then
         )"
     fi
     SIGN_IDENTITY="${SIGN_IDENTITY:--}"
-    codesign --force --deep --sign "$SIGN_IDENTITY" "$APP_DIR" >/dev/null
+    "$ROOT_DIR/scripts/sign-app.sh" "$APP_DIR" "$SIGN_IDENTITY" "$ROOT_DIR/Packaging/Upkeep.entitlements"
 fi
 
 mkdir -p "$BUILD_ARTIFACT_DIR"

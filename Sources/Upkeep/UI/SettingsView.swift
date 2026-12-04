@@ -1,4 +1,5 @@
 import MacUtilityKit
+import MUKUpdater
 import SwiftUI
 
 struct SettingsView: View {
@@ -90,6 +91,10 @@ struct SettingsView: View {
                     systemImage: "terminal")
                 {
                     MUKBadge(appState.cli == nil ? "Missing" : "Found", tone: appState.cli == nil ? .error : .success)
+                }
+
+                if let updater = appState.updater {
+                    MUKUpdateSettings(updater: updater)
                 }
 
                 Button(action: onShowAbout) {
