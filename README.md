@@ -110,9 +110,6 @@ or build it from the clone:
 ./scripts/install.sh   # build, package, install to /Applications, relaunch
 ```
 
-Release builds aren't notarized yet, so open the app once with **System Settings → Privacy &
-Security → Open Anyway** (or `xattr -dr com.apple.quarantine /Applications/Upkeep.app`).
-
 The app needs the CLI installed at `~/.local/bin/upkeep` (see above). It checks on launch and every
 6 hours by default; checks are read-only and nothing is installed until you click. Running apps
 show a **Quit & update** button; **Update all** never quits anything. Click several rows in a row:

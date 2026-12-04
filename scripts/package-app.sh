@@ -56,6 +56,15 @@ fi
 # otherwise uses an Apple Development cert if present, falling back to ad-hoc (local use only).
 if command -v codesign >/dev/null 2>&1; then
     SIGN_IDENTITY="${CODE_SIGN_IDENTITY:-}"
+    # Developer ID first: the one identity that is the same on every Mac and in every release,
+    # so local and released builds share their permission grants.
+    if [[ -z "$SIGN_IDENTITY" ]]; then
+        SIGN_IDENTITY="$(
+            security find-identity -v -p codesigning |
+                sed -n 's/.*"\(Developer ID Application:.*\)".*/\1/p' |
+                head -n 1
+        )"
+    fi
     if [[ -z "$SIGN_IDENTITY" ]] && command -v security >/dev/null 2>&1; then
         SIGN_IDENTITY="$(
             security find-identity -v -p codesigning |
