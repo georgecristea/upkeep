@@ -35,7 +35,8 @@ upkeep check
 ```
 
 The launcher uses Homebrew's `node` (`/opt/homebrew/bin` or `/usr/local/bin`); set `UPKEEP_NODE`
-to use another one.
+to use another one, such as one from nvm. Without Homebrew's `npm`, upkeep uses the `npm` beside
+that Node.
 
 ## Use
 

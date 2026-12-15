@@ -31,9 +31,12 @@ const NPM_REGISTRY = "https://registry.npmjs.org/";
 // Binaries are pinned to absolute paths. PATH is never trusted.
 // Homebrew lives in /opt/homebrew on Apple Silicon and /usr/local on Intel.
 const BREW_PREFIX = fs.existsSync("/opt/homebrew/bin/brew") ? "/opt/homebrew" : "/usr/local";
+// npm is Homebrew's when it exists; otherwise the one beside the Node running this file (nvm, fnm, ...).
+const BREW_NPM = `${BREW_PREFIX}/bin/npm`;
+const NODE_DIR = path.dirname(process.execPath);
 const BIN = {
   brew: `${BREW_PREFIX}/bin/brew`,
-  npm: `${BREW_PREFIX}/bin/npm`,
+  npm: fs.existsSync(BREW_NPM) ? BREW_NPM : path.join(NODE_DIR, "npm"),
   codesign: "/usr/bin/codesign",
   spctl: "/usr/sbin/spctl",
   plist: "/usr/libexec/PlistBuddy",
@@ -48,7 +51,8 @@ const NATIVE_DIRS = [path.join(HOME, ".local/bin"), "/opt/homebrew/bin", "/usr/l
 const ENV = {
   HOME,
   USER: process.env.USER ?? "",
-  PATH: NATIVE_DIRS.join(":"),
+  // npm's launcher runs `env node`, so a Node outside the Homebrew prefix must be on PATH for it.
+  PATH: [...NATIVE_DIRS, ...(BIN.npm === BREW_NPM ? [] : [NODE_DIR])].join(":"),
   LANG: "en_US.UTF-8",
   HOMEBREW_NO_AUTO_UPDATE: "1",
   HOMEBREW_NO_ENV_HINTS: "1",

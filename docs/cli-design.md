@@ -103,7 +103,8 @@ Flags: `--dry-run`, `--json`, `--quiet`.
   manifest entry can never inject a command.
 - **Pinned binaries.** `brew`, `npm`, `node`, `codesign`, `spctl` are resolved to absolute paths at
   startup (`/opt/homebrew/bin/...` or `/usr/local/bin/...` for Homebrew, `/usr/bin/...`). `PATH` is not trusted, which also matters
-  because launchd's `PATH` is minimal.
+  because launchd's `PATH` is minimal. Where Homebrew has no `npm` (Node from nvm, say), `npm` is the
+  one beside the Node running upkeep, and only that Node's folder is added to the subprocess `PATH`.
 - **Cask integrity.** Homebrew verifies the vendor download against the SHA-256 in the cask
   (confirmed for every app in the list above, with versioned URLs on the vendor's own domain).
 - **App signature + Team ID pin.** After every cask upgrade: `codesign --verify --deep --strict`,
